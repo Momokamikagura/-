@@ -11,10 +11,10 @@ function valid(p){return p&&p.version==='1.0-core'&&typeof p.party==='string'&&p
 const POL=[
 ['中央保守党','穂積雅人',[2,-1,2,1,0]],['民政連合','長谷川真琴',[-1,2,-1,-1,1]],['地方改革党','佐伯和彦',[2,-1,0,2,-1]],['未来環境党','森川翠',[-1,1,-1,1,2]],
 ['国民協働党','浅野悠介',[0,1,0,0,0]],['社会福祉党','大原紗季',[-2,2,-1,0,1]],['自由経済党','篠原俊介',[2,-2,0,1,-1]],['伝統国民党','榊原宗一',[0,0,2,-1,-1]],['平和市民党','高瀬明日香',[-1,1,-2,0,1]],['科学未来党','三浦結衣',[1,0,0,1,1]],['農林地域党','北村稔',[-1,1,0,2,0]],['生活改革党','有馬千尋',[0,2,0,1,0]],['公正民主党','小野寺律',[-1,1,-1,0,0]]];
-const AX=['市場競争・公的関与','再分配・負担抑制','防衛拡充・抑制','地方分権・中央集権','環境保全・産業負担抑制'];
+const AX=['公的関与・市場競争','負担抑制・再分配','防衛抑制・防衛拡充','中央集権・地方分権','産業負担抑制・環境保全'];
 const AXEND=[['公的関与','市場競争'],['負担抑制','再分配'],['防衛抑制','防衛拡充'],['中央集権','地方分権'],['産業負担抑制','環境保全']];
 const GROUPS=[
-['全国経済連盟','経済・財政','設備投資と制度の予見可能性','全国中小企業協議会'],
+['全国経済連盟','経済・財政','設備投資と制度の予見可能性','経済団体'],
 ['全国中小企業協議会','経済・財政','事務負担、資金繰り、取引条件','商工団体'],
 ['全国労働組合連盟','経済・財政','賃金、雇用の安定、労働時間','労働団体'],
 ['教育・学術協議会','教育・人材育成','教育機会、教職員、研究費','教育団体'],
@@ -44,7 +44,7 @@ function normalizePolitics(p){
  if(p.rivals.length===4){p.rivals=[...p.rivals,...POL.slice(4).map(a=>a[0])];p.lower=[...p.lower,...Array(9).fill(0)];p.upper=[...p.upper,...Array(9).fill(0)];p.relations=[...(p.relations||[50,50,50,50]),...Array(9).fill(50)]}
  p.axes??=[0,0,0,0,0];p.groupRelations??={};p.dialogues??=[];p.sns??=[];p.factions??=[];p.caucuses??=[];p.petitions??=[];p.politicsSerial??=1;return p
 }
-function axesText(a){return a.map((v,i)=>AXEND[i][v>=0?1:0]+' '+(v===0?'中立':Math.abs(v)===2?'重視':'やや重視')).join(' ／ ')}
+function axesText(a){return a.map((v,i)=>v===0?AX[i]+'：中立':AXEND[i][v>0?1:0]+' '+(Math.abs(v)===2?'重視':'やや重視')).join(' ／ ')}
 function distance(a,b){return a.reduce((n,v,i)=>n+Math.abs(v-b[i]),0)}
 function issue(t){if(/防衛|軍事|安全保障|自衛/.test(t))return 2;if(/地方|分権|自治/.test(t))return 3;if(/環境|原発|電力|気候/.test(t))return 4;if(/福祉|医療|年金|格差|再分配|給付/.test(t))return 1;if(/市場|規制|企業|経済|産業|税/.test(t))return 0;return -1}
 function partyPosition(i,t,direction=0){const q=issue(t),a=POL[i]?.[2]||[0,0,0,0,0];const v=q<0?0:a[q];const target=direction||s.axes[q]||0;return {alignment:q<0||!target?0:v*target,detail:q<0?'制度の目的と実施条件を確認します。':v===0?'この論点は党内でも意見が分かれています。':AXEND[q][v>0?1:0]+'を重視しています。'}}
